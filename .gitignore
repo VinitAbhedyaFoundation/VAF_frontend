@@ -25,3 +25,6 @@ dist-ssr
 *.sw?
 .vercel
 temp/
+
+# TypeScript build artifacts
+*.tsbuildinfo

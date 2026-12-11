@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Clock,
   CheckCircle2,
+  ExternalLink,
 } from "lucide-react";
 
 import type { Drive } from "../../../types/admin";
@@ -149,6 +150,23 @@ const DriveDetailsModal: React.FC<DriveDetailsModalProps> = ({
                     <p className="themed-text whitespace-pre-line text-sm leading-relaxed">
                       {drive.description}
                     </p>
+                  </div>
+                )}
+
+                {drive.driveResourcesUrl?.trim() && (
+                  <div className="themed-surface-subtle themed-border rounded-xl border p-4">
+                    <p className="themed-muted mb-2 text-xs font-semibold uppercase tracking-wider">
+                      Drive Resources
+                    </p>
+                    <a
+                      href={drive.driveResourcesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="accent-text inline-flex items-center gap-2 break-all text-sm font-semibold hover:underline"
+                    >
+                      <ExternalLink size={15} />
+                      Open Google Drive resources
+                    </a>
                   </div>
                 )}
               </div>

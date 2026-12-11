@@ -53,9 +53,28 @@ export default function UserDashboard() {
     upcomingDrives,
     participations,
     notifications,
+    fetchUser,
     fetchParticipations,
     fetchNotifications,
   } = useUserDashboard();
+
+  const handleUpdateProfile = async (profile: {
+    name: string;
+    address?: string;
+    birthDate?: string;
+  }) => {
+    await api.patch("/user/profile", profile);
+    await fetchUser();
+    toast.success("Profile updated successfully");
+  };
+
+  const handleChangePassword = async (passwords: {
+    currentPassword: string;
+    newPassword: string;
+  }) => {
+    await api.patch("/auth/change-password", passwords);
+    toast.success("Password changed successfully");
+  };
 
   const drives = data?.stats?.drivesJoined ?? 0;
 
@@ -263,6 +282,8 @@ export default function UserDashboard() {
               user={user}
               data={data}
               handleLogout={handleLogout}
+              onUpdateProfile={handleUpdateProfile}
+              onChangePassword={handleChangePassword}
             />
           )}
 

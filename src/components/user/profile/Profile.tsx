@@ -34,7 +34,13 @@ const Profile: FC<ProfileProps> = ({
     const [isEditingInfo, setIsEditingInfo] = useState(false);
     const [nameDraft, setNameDraft] = useState(user?.name ?? "");
     const [addressDraft, setAddressDraft] = useState(user?.address ?? "");
+    const [birthDateDraft, setBirthDateDraft] = useState(
+        user?.birthDate
+            ? new Date(user.birthDate).toISOString().slice(0, 10)
+            : ""
+    );
     const [savingInfo, setSavingInfo] = useState(false);
+    const [profileError, setProfileError] = useState<string | null>(null);
 
     const [showPasswordForm, setShowPasswordForm] = useState(false);
     const [currentPassword, setCurrentPassword] = useState("");
@@ -55,6 +61,16 @@ const Profile: FC<ProfileProps> = ({
             value: data?.stats?.hoursVolunteered ?? 0,
         },
     ];
+
+    useEffect(() => {
+        setNameDraft(user?.name ?? "");
+        setAddressDraft(user?.address ?? "");
+        setBirthDateDraft(
+            user?.birthDate
+                ? new Date(user.birthDate).toISOString().slice(0, 10)
+                : ""
+        );
+    }, [user]);
 
     const accountInfo = [
         {
@@ -100,18 +116,34 @@ const Profile: FC<ProfileProps> = ({
     };
 
     const startEditingInfo = () => {
+        setProfileError(null);
         setNameDraft(user?.name ?? "");
         setAddressDraft(user?.address ?? "");
+        setBirthDateDraft(
+            user?.birthDate
+                ? new Date(user.birthDate).toISOString().slice(0, 10)
+                : ""
+        );
         setIsEditingInfo(true);
     };
 
     const cancelEditingInfo = () => {
+        setProfileError(null);
         setIsEditingInfo(false);
     };
 
     const saveInfo = async () => {
+        setProfileError(null);
         if (!onUpdateProfile) {
             setIsEditingInfo(false);
+            return;
+        }
+
+        if (
+            birthDateDraft &&
+            birthDateDraft > new Date().toISOString().slice(0, 10)
+        ) {
+            setProfileError("Birth date cannot be in the future.");
             return;
         }
 
@@ -120,6 +152,7 @@ const Profile: FC<ProfileProps> = ({
             await onUpdateProfile({
                 name: nameDraft.trim(),
                 address: addressDraft.trim(),
+                birthDate: birthDateDraft || undefined,
             });
             setIsEditingInfo(false);
         } finally {
@@ -155,7 +188,7 @@ const Profile: FC<ProfileProps> = ({
         }
 
         if (!onChangePassword) {
-            setPasswordSuccess(true);
+            setPasswordError("Password change is unavailable.");
             return;
         }
 
@@ -306,6 +339,28 @@ const Profile: FC<ProfileProps> = ({
                             />
                         </div>
 
+                        <div>
+                            <label className="text-xs font-bold text-slate-400 mb-1 block">
+                                Birth Date
+                            </label>
+                            <input
+                                type="date"
+                                max={new Date().toISOString().slice(0, 10)}
+                                value={birthDateDraft}
+                                onChange={(e) => setBirthDateDraft(e.target.value)}
+                                className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            />
+                        </div>
+
+                        {profileError && (
+                            <p
+                                role="alert"
+                                className="rounded-2xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700"
+                            >
+                                {profileError}
+                            </p>
+                        )}
+
                         <div className="flex gap-3 pt-1">
                             <button
                                 onClick={saveInfo}
@@ -343,6 +398,21 @@ const Profile: FC<ProfileProps> = ({
                             </span>
                             <span className="text-sm font-bold text-slate-900">
                                 {user?.address ?? "N/A"}
+                            </span>
+                        </div>
+
+                        <div className="flex justify-between items-center py-3 border-b border-slate-50">
+                            <span className="text-sm font-bold text-slate-400">
+                                Birth Date
+                            </span>
+                            <span className="text-sm font-bold text-slate-900">
+                                {user?.birthDate
+                                    ? new Date(user.birthDate).toLocaleDateString("en-IN", {
+                                          day: "2-digit",
+                                          month: "short",
+                                          year: "numeric",
+                                      })
+                                    : "Not set"}
                             </span>
                         </div>
 

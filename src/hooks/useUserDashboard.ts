@@ -55,21 +55,20 @@ export function useUserDashboard() {
   // FETCH: USER
   // =========================
 
+  const fetchUser = async () => {
+    try {
+      const res = await API.get<{ user?: User } & Partial<User>>(
+        "/auth/me",
+      );
+
+      const json = res.data;
+      setUser(json.user ?? (json as User));
+    } catch (err: unknown) {
+      console.error("User fetch failed", err);
+    }
+  };
+
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await API.get<{ user?: User } & Partial<User>>(
-          "/auth/me",
-        );
-
-        const json = res.data;
-
-        setUser(json.user ?? (json as User));
-      } catch (err: unknown) {
-        console.error("User fetch failed", err);
-      }
-    };
-
     void fetchUser();
   }, []);
 
@@ -188,6 +187,7 @@ export function useUserDashboard() {
     upcomingDrives,
     participations,
     notifications,
+    fetchUser,
     fetchParticipations,
     fetchNotifications,
   };

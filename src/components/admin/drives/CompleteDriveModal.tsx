@@ -8,6 +8,7 @@ interface CompleteDriveModalProps {
   onClose: () => void;
   totalWasteKg: string;
   setTotalWasteKg: (value: string) => void;
+  initiative?: string | null;
   submitting: boolean;
   handleCompleteDrive: () => void;
 }
@@ -17,9 +18,13 @@ export default function CompleteDriveModal({
   onClose,
   totalWasteKg,
   setTotalWasteKg,
+  initiative,
   submitting,
   handleCompleteDrive,
 }: CompleteDriveModalProps) {
+  const tracksWaste =
+    initiative === "SAMBHAJINAGAR_PLOGGERS";
+
   return (
     <AnimatePresence>
       {open && (
@@ -49,7 +54,9 @@ export default function CompleteDriveModal({
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Record the total waste collected during this drive (optional).
+                  {tracksWaste
+                    ? "Record the total waste collected during this drive (optional)."
+                    : "This initiative does not track drive-level waste."}
                 </p>
               </div>
 
@@ -64,51 +71,59 @@ export default function CompleteDriveModal({
             </div>
 
             {/* BODY */}
-            <div className="px-6 py-6">
-              <div className="mb-5 rounded-xl bg-emerald-50 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Trash2
-                    size={18}
-                    className="text-emerald-600"
-                  />
+            {tracksWaste ? (
+              <div className="px-6 py-6">
+                <div className="mb-5 rounded-xl bg-emerald-50 px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <Trash2
+                      size={18}
+                      className="text-emerald-600"
+                    />
 
-                  <p className="text-sm font-medium text-emerald-800">
-                    Enter the total waste collected
+                    <p className="text-sm font-medium text-emerald-800">
+                      Enter the total waste collected
+                    </p>
+                  </div>
+
+                  <p className="mt-1 text-xs text-emerald-700">
+                    This amount will be recorded for the entire drive.
                   </p>
                 </div>
 
-                <p className="mt-1 text-xs text-emerald-700">
-                  This amount will be recorded for the entire drive.
+                <label
+                  htmlFor="totalWasteKg"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
+                  Total Waste Collected (kg)
+                </label>
+
+                <div className="relative">
+                  <input
+                    id="totalWasteKg"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={totalWasteKg}
+                    onChange={(e) =>
+                      setTotalWasteKg(e.target.value)
+                    }
+                    placeholder="e.g. 6"
+                    autoFocus
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 pr-14 text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  />
+
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+                    kg
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="px-6 py-6">
+                <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                  No waste amount is required for this drive.
                 </p>
               </div>
-
-              <label
-                htmlFor="totalWasteKg"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Total Waste Collected (kg)
-              </label>
-
-              <div className="relative">
-                <input
-                  id="totalWasteKg"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={totalWasteKg}
-                  onChange={(e) =>
-                    setTotalWasteKg(e.target.value)
-                  }
-                  placeholder="e.g. 6"
-                  autoFocus
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 pr-14 text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                />
-
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">
-                  kg
-                </span>
-              </div>
-            </div>
+            )}
 
             {/* FOOTER */}
             <div className="flex justify-end gap-3 border-t bg-slate-50 px-6 py-4">

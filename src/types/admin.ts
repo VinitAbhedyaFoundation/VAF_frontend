@@ -30,6 +30,8 @@ export interface Drive {
     location: string;
   };
   driveResourcesUrl?: string | null;
+  certificateTemplateId?: number | null;
+  totalWasteKg?: number | null;
 }
 
 export interface AttendanceRecord {
@@ -40,8 +42,10 @@ export interface AttendanceRecord {
   };
   drive: {
     date: string;
+    totalHours?: number;
   };
   hours: number;
+  waste?: number;
   createdAt: string;
   status?: "Registered" | "Pending" | "Approved" | "Rejected";
 }
