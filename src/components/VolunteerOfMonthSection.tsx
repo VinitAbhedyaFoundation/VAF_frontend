@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import API from "@/api/api";
@@ -31,28 +31,28 @@ const VolunteerOfMonthSection = () => {
 
   const sliderRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const fetchVolunteers = async () => {
-      try {
-        setLoading(true);
-        setError(false);
+  const fetchVolunteers = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(false);
 
-        const response =
-          await API.get<HomepageVolunteerResponse>(
-            "/user/homepage-volunteers"
-          );
+      const response =
+        await API.get<HomepageVolunteerResponse>(
+          "/user/homepage-volunteers"
+        );
 
-        setVolunteers(response.data.volunteers ?? []);
-      } catch (err) {
-        console.error("Failed to fetch homepage volunteers:", err);
-        setError(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchVolunteers();
+      setVolunteers(response.data.volunteers ?? []);
+    } catch (err) {
+      console.error("Failed to fetch homepage volunteers:", err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void fetchVolunteers();
+  }, [fetchVolunteers]);
 
   const scrollSlider = (direction: "left" | "right") => {
     if (!sliderRef.current) return;
@@ -102,7 +102,7 @@ const VolunteerOfMonthSection = () => {
               Unable to load volunteer information.
             </p>
             <button
-              onClick={() => window.location.reload()}
+              onClick={() => void fetchVolunteers()}
               className="mt-4 text-emerald-800 font-semibold underline"
             >
               Try again

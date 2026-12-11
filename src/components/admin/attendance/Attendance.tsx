@@ -8,7 +8,7 @@ import AttendanceScanner from "./AttendanceScanner";
 interface AttendanceProps {
   attendance: AttendanceRecord[];
   loadingAttendance: boolean;
-  handleApproveAttendance: (id: number) => void;
+  handleApproveAttendance: (id: number, hours: number, waste: number) => void;
   onAttendanceUpdated: () => Promise<void>;
 }
 
@@ -266,7 +266,13 @@ const Attendance: React.FC<AttendanceProps> = ({
                           <button
                             type="button"
                             onClick={() =>
-                              handleApproveAttendance(item.id)
+                              handleApproveAttendance(
+                                item.id,
+                                item.hours > 0
+                                  ? item.hours
+                                  : item.drive?.totalHours ?? 1,
+                                item.waste ?? 0,
+                              )
                             }
                             className="rounded-lg bg-green-600 px-3 py-1 text-xs text-white hover:bg-green-700"
                           >

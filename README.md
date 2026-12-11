@@ -1,116 +1,35 @@
+# VAF 2.0 Frontend
 
- 🌱 Vinit Abhedya Foundation – Website
+React, TypeScript, Vite, Tailwind CSS, and TanStack Query frontend for VAF 2.0.
 
-A modern, responsive website for **Vinit Abhedya Foundation**, built to showcase initiatives, impact, and ways to get involved.
-The project focuses on clean design, accessibility, and storytelling aligned with a **green & white NGO theme**.
-
- 🚀 Live Purpose
-
-This website aims to:
-
-* Highlight the foundation’s **environmental, social, and empowerment initiatives**
-* Showcase **real impact through numbers and stories**
-* Encourage visitors to **volunteer, partner, or donate**
-* Build trust through clean UI and transparent communication
-
- 🛠️ Tech Stack
-
-* **React + TypeScript**
-* **Vite** (fast dev environment)
-* **Tailwind CSS** (utility-first styling)
-* **Framer Motion** (smooth animations)
-* **Lucide Icons**
-* **shadcn/ui** (button & UI primitives)
-
- ✨ Key Features
-
-* 🎨 **Consistent green & white design system**
-* 🧩 Modular sections:
-
-  * Hero section with immersive imagery
-  * Impact statistics with animated counters
-  * Initiatives section with zig-zag cards
-  * About section with storytelling layout
-  * Donation & CTA sections
-* 🎯 Initiative-specific hover effects
-* 📱 Fully responsive (mobile → desktop)
-* ♿ Accessible typography and contrast
-* ⚡ Optimized performance with Vite
-
- 📂 Project Structure (Simplified)
-
-```
-src/
-├── assets/              # Images & static assets
-├── components/
-│   ├── sections/        # Hero, About, Impact, Initiatives, Donation
-│   └── ui/              # Reusable UI components (buttons, etc.)
-├── pages/               # Page-level components
-├── styles/              # Global styles (Tailwind)
-└── main.tsx
-```
-
-▶️ Getting Started
-
-1️⃣ Clone the repository
-
-```bash
-git clone https://github.com/your-username/vinit-abhedya-foundation.git
-cd vinit-abhedya-foundation
-```
-
-### 2️⃣ Install dependencies
+## Setup
 
 ```bash
 npm install
-```
-
-### 3️⃣ Run the development server
-
-```bash
+cp .env.example .env
 npm run dev
 ```
 
-Open 👉 `http://localhost:5173` in your browser.
+The frontend runs at `http://localhost:5173` by default.
 
----
+Set `VITE_API_URL` to the backend `/api` base URL, for example:
 
- 🎨 Design Philosophy
+```text
+VITE_API_URL=http://localhost:3000/api
+```
 
-* **Clarity over clutter**
-* **Storytelling before statistics**
-* **Soft colors + strong contrast**
-* **Motion used with restraint**
+## Validation
 
-This ensures the website feels:
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
 
-* Trustworthy
-* Human
-* Purpose-driven
+## Production deployment
 
- 🤝 Contributions
-
-Contributions are welcome.
-
-If you’d like to:
-
-* Improve UI/UX
-* Add new sections
-* Optimize performance
-* Fix bugs
-
-Please open an issue or submit a pull request.
-
- 📌 Future Enhancements
-
-* Donation payment integration
-* CMS or admin panel for content updates
-* Volunteer signup forms
-* Blog / updates section
-* SEO optimization
-
-🧑‍💻 Maintained By
-
-Developed and maintained with care for **Vinit Abhedya Foundation**
-to support community-driven change.
-
+- Set `VITE_API_URL` at build time to the deployed backend `/api` URL.
+- Deploy `dist` to a static host or configure the existing Vercel routes.
+- Keep the backend CORS allowlist synchronized with the production frontend origin.
+- Do not place secrets in `VITE_*` variables; Vite exposes these values to the browser.

@@ -340,6 +340,7 @@ export default function AdvancedDashboard() {
   initiative: "",
   description: "",
   driveResourcesUrl: "",
+  certificateTemplateId: "",
 });
 
   const [attendanceForm, setAttendanceForm] = useState({
@@ -707,6 +708,22 @@ export default function AdvancedDashboard() {
       return;
     }
 
+    const resourcesUrl = driveForm.driveResourcesUrl.trim();
+    if (resourcesUrl) {
+      try {
+        const parsedUrl = new URL(resourcesUrl);
+        if (
+          parsedUrl.protocol !== "https:" ||
+          !["drive.google.com", "docs.google.com"].includes(parsedUrl.hostname)
+        ) {
+          throw new Error("Invalid Google Drive URL");
+        }
+      } catch {
+        toast.error("Enter a valid Google Drive resources URL");
+        return;
+      }
+    }
+
     setSubmitting(true);
 
     try {
@@ -718,6 +735,9 @@ export default function AdvancedDashboard() {
   initiative: driveForm.initiative,
   description: driveForm.description.trim() || undefined,
   driveResourcesUrl: driveForm.driveResourcesUrl.trim() || undefined,
+  certificateTemplateId: driveForm.certificateTemplateId
+    ? Number(driveForm.certificateTemplateId)
+    : undefined,
 };
 
       if (editingDriveId !== null) {
@@ -738,6 +758,7 @@ export default function AdvancedDashboard() {
   initiative: "",
   description: "",
   driveResourcesUrl: "",
+  certificateTemplateId: "",
 });
 
       await Promise.all([fetchDrives(), fetchDashboardStats()]);
@@ -1092,7 +1113,11 @@ export default function AdvancedDashboard() {
       return;
     }
 
-    const hasWasteAmount = totalWasteKg.trim() !== "";
+    const drive = drives.find((item) => item.id === completeDriveId);
+    const tracksWaste =
+      drive?.initiative === "SAMBHAJINAGAR_PLOGGERS";
+    const hasWasteAmount =
+      tracksWaste && totalWasteKg.trim() !== "";
     const waste = hasWasteAmount ? Number(totalWasteKg) : undefined;
 
     if (
@@ -1138,10 +1163,11 @@ export default function AdvancedDashboard() {
   // ─────────────────────────────────────────────────────────────────────────
 
   const handleApproveAttendance =
-    async (id: number) => {
+    async (id: number, hours: number, waste: number) => {
       try {
         await API.patch(
-          `/attendance/approve/${id}`
+          `/attendance/approve/${id}`,
+          { hours, waste },
         );
 
         toast.success(
@@ -1508,6 +1534,10 @@ export default function AdvancedDashboard() {
           }}
           totalWasteKg={totalWasteKg}
           setTotalWasteKg={setTotalWasteKg}
+          initiative={
+            drives.find((drive) => drive.id === completeDriveId)
+              ?.initiative
+          }
           submitting={submitting}
           handleCompleteDrive={handleCompleteDrive}
         />
@@ -1615,6 +1645,9 @@ export default function AdvancedDashboard() {
   initiative: drive.initiative || "",
   description: drive.description || "",
   driveResourcesUrl: drive.driveResourcesUrl || "",
+  certificateTemplateId: drive.certificateTemplateId
+    ? String(drive.certificateTemplateId)
+    : "",
 });
 
             setSelectedDrive(null);

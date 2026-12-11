@@ -1,4 +1,5 @@
 import React from "react";
+import API from "../../../api/api";
 
 import Modal from "../common/Modal";
 import InputField from "../common/InputField";
@@ -15,6 +16,7 @@ interface CreateDriveModalProps {
     initiative: string;
     description: string;
     driveResourcesUrl: string;
+    certificateTemplateId: string;
   };
   setDriveForm: React.Dispatch<
     React.SetStateAction<{
@@ -25,6 +27,7 @@ interface CreateDriveModalProps {
       initiative: string;
       description: string;
       driveResourcesUrl: string;
+      certificateTemplateId: string;
     }>
   >;
   submitting: boolean;
@@ -47,6 +50,24 @@ const CreateDriveModal: React.FC<CreateDriveModalProps> = ({
   isEditing = false,
   handleCreateDrive,
 }) => {
+  const [certificateTemplates, setCertificateTemplates] = React.useState<
+    Array<{ id: number; name: string }>
+  >([]);
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    API.get("/certificate/templates")
+      .then((response) => {
+        setCertificateTemplates(
+          Array.isArray(response.data) ? response.data : [],
+        );
+      })
+      .catch(() => {
+        setCertificateTemplates([]);
+      });
+  }, [open]);
+
   const updateField = (
     field: keyof CreateDriveModalProps["driveForm"],
     value: string,
@@ -148,6 +169,27 @@ const CreateDriveModal: React.FC<CreateDriveModalProps> = ({
           <p className="themed-subtle text-right text-xs">
             {driveForm.description.length}/2000
           </p>
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="certificate-template" className={FIELD_LABEL_CLASS}>
+            Certificate Template <span className="normal-case tracking-normal">(Optional)</span>
+          </label>
+          <select
+            id="certificate-template"
+            value={driveForm.certificateTemplateId}
+            onChange={(event) =>
+              updateField("certificateTemplateId", event.target.value)
+            }
+            className={`${FIELD_CONTROL_CLASS} appearance-none cursor-pointer pr-10`}
+          >
+            <option value="">Use the default template</option>
+            {certificateTemplates.map((template) => (
+              <option key={template.id} value={String(template.id)}>
+                {template.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <InputField
