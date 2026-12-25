@@ -22,12 +22,112 @@ import type { NavSection } from "@/types/superadmin";
 import { AnimatePresence, motion } from "framer-motion";
 import { Toaster } from "react-hot-toast";
 
+function SkeletonBlock({ className = "" }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`animate-pulse rounded-xl bg-slate-200/80 ${className}`}
+    />
+  );
+}
+
+function SuperAdminDashboardSkeleton() {
+  return (
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Desktop sidebar placeholder */}
+      <aside className="hidden xl:flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5">
+        <SkeletonBlock className="h-10 w-36 mb-10" />
+        <div className="space-y-3">
+          {Array.from({ length: 7 }).map((_, index) => (
+            <SkeletonBlock key={index} className="h-11 w-full" />
+          ))}
+        </div>
+        <div className="mt-auto pt-8">
+          <SkeletonBlock className="h-12 w-full" />
+        </div>
+      </aside>
+
+      <div className="flex-1 min-w-0">
+        {/* Header placeholder */}
+        <header className="h-[76px] border-b border-slate-200 bg-white px-4 lg:px-8 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <SkeletonBlock className="h-10 w-10 xl:hidden" />
+            <div className="space-y-2">
+              <SkeletonBlock className="h-5 w-36" />
+              <SkeletonBlock className="h-3 w-24" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <SkeletonBlock className="h-9 w-9 rounded-full" />
+            <SkeletonBlock className="h-9 w-28 hidden sm:block" />
+          </div>
+        </header>
+
+        {/* Dashboard content placeholder */}
+        <main className="p-4 lg:p-8 space-y-7">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-2">
+              <SkeletonBlock className="h-7 w-52" />
+              <SkeletonBlock className="h-4 w-72 max-w-full" />
+            </div>
+            <SkeletonBlock className="h-10 w-32" />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <SkeletonBlock className="h-4 w-24" />
+                  <SkeletonBlock className="h-10 w-10 rounded-xl" />
+                </div>
+                <SkeletonBlock className="h-8 w-28" />
+                <SkeletonBlock className="h-3 w-32" />
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5">
+              <SkeletonBlock className="h-5 w-40" />
+              <SkeletonBlock className="h-64 w-full" />
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5">
+              <SkeletonBlock className="h-5 w-40" />
+              <SkeletonBlock className="h-64 w-full" />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <SkeletonBlock className="h-5 w-40" />
+              <SkeletonBlock className="h-9 w-28" />
+            </div>
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-4 border-b border-slate-100 pb-4 last:border-0"
+              >
+                <SkeletonBlock className="h-10 w-10 rounded-full shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <SkeletonBlock className="h-4 w-1/3" />
+                  <SkeletonBlock className="h-3 w-1/2" />
+                </div>
+                <SkeletonBlock className="h-8 w-20" />
+              </div>
+            ))}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 
 export default function SuperAdminDashboard() {
-  // ── dashboard state ─────────────────────────────────────────────────────────
-
   const {
     settings,
     setSettings,
@@ -100,19 +200,35 @@ export default function SuperAdminDashboard() {
     setUserForm,
   } = useSuperAdminDashboard();
 
+  /*
+   * The hook currently exposes no loading flag. Use the initial empty
+   * collections as the first-load signal rather than a fixed timeout.
+   *
+   * If the application can legitimately have zero admins, users, drives,
+   * and attendance records at the same time, expose `isLoading` from
+   * useSuperAdminDashboard and use that value here instead.
+   */
+  const isInitialLoading =
+    admins.length === 0 &&
+    users.length === 0 &&
+    drives.length === 0 &&
+    attendance.length === 0;
+
+  if (isInitialLoading) {
+    return (
+      <>
+        <SuperAdminDashboardSkeleton />
+        <Toaster position="top-right" />
+      </>
+    );
+  }
+
   const pendingBadge =
     pendingAttendance > 0
       ? `${pendingAttendance} Pending`
       : undefined;
 
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SECTIONS
-  // ─────────────────────────────────────────────────────────────────────────────
-
-  const SECTION_COMPONENTS: Record<
-    NavSection,
-    React.ReactNode
-  > = {
+  const SECTION_COMPONENTS: Record<NavSection, React.ReactNode> = {
     overview: (
       <Overview
         drives={drives}
@@ -189,21 +305,14 @@ export default function SuperAdminDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-
-      {/* ─────────────────────────────────────────────────────────────
-          DESKTOP SIDEBAR
-      ───────────────────────────────────────────────────────────── */}
-
+      {/* DESKTOP SIDEBAR */}
       <Sidebar
         active={active}
         pendingBadge={pendingBadge}
         goTo={goTo}
       />
 
-      {/* ─────────────────────────────────────────────────────────────
-          MOBILE SIDEBAR
-      ───────────────────────────────────────────────────────────── */}
-
+      {/* MOBILE SIDEBAR */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
@@ -212,9 +321,7 @@ export default function SuperAdminDashboard() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 bg-black/40 z-40 xl:hidden"
-              onClick={() =>
-                setIsMobileMenuOpen(false)
-              }
+              onClick={() => setIsMobileMenuOpen(false)}
             />
 
             <motion.div
@@ -238,40 +345,23 @@ export default function SuperAdminDashboard() {
         )}
       </AnimatePresence>
 
-      {/* ─────────────────────────────────────────────────────────────
-          MAIN
-      ───────────────────────────────────────────────────────────── */}
-
+      {/* MAIN */}
       <div className="flex-1 min-w-0">
-
-        {/* Header */}
-
         <Header
           active={active}
           pendingAttendance={pendingAttendance}
-          onOpenMobileMenu={() =>
-            setIsMobileMenuOpen(true)
-          }
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           onLogout={handleLogout}
         />
-
-        {/* Content */}
 
         <main className="p-4 lg:p-8">
           {SECTION_COMPONENTS[active]}
         </main>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          TOASTS
-      ───────────────────────────────────────────────────────────── */}
-
       <Toaster position="top-right" />
 
-      {/* ─────────────────────────────────────────────────────────────
-          DRAWERS
-      ───────────────────────────────────────────────────────────── */}
-
+      {/* DRAWERS */}
       <AdminDrawer
         admin={viewAdmin}
         onClose={() => setViewAdmin(null)}
@@ -282,10 +372,7 @@ export default function SuperAdminDashboard() {
         onClose={() => setViewUser(null)}
       />
 
-      {/* ─────────────────────────────────────────────────────────────
-          CONFIRM DELETE
-      ───────────────────────────────────────────────────────────── */}
-
+      {/* CONFIRM DELETE */}
       <ConfirmDialog
         open={!!confirm}
         message={`Delete ${confirm?.name}?`}
@@ -293,16 +380,12 @@ export default function SuperAdminDashboard() {
         onCancel={() => setConfirm(null)}
       />
 
-      {/* ─────────────────────────────────────────────────────────────
-    ADD ADMIN MODAL
-───────────────────────────────────────────────────────────── */}
-
+      {/* ADD ADMIN MODAL */}
       <Modal
         open={adminModal}
         onClose={() => setAdminModal(false)}
         title="Add Admin"
       >
-        {/* Name */}
         <InputField
           label="Name *"
           value={adminForm.name}
@@ -315,7 +398,6 @@ export default function SuperAdminDashboard() {
           placeholder="e.g. Rahul Sharma"
         />
 
-        {/* Email */}
         <InputField
           label="Email *"
           type="email"
@@ -329,7 +411,6 @@ export default function SuperAdminDashboard() {
           placeholder="e.g. rahul@gmail.com"
         />
 
-        {/* City */}
         <InputField
           label="City *"
           value={adminForm.city}
@@ -342,7 +423,6 @@ export default function SuperAdminDashboard() {
           placeholder="e.g. Pune"
         />
 
-        {/* Gender */}
         <div className="mb-4">
           <label className="block text-sm font-semibold text-slate-700 mb-2">
             Gender *
@@ -353,11 +433,7 @@ export default function SuperAdminDashboard() {
             onChange={(e) =>
               setAdminForm((p) => ({
                 ...p,
-                gender: e.target.value as
-                  | ""
-                  | "Male"
-                  | "Female"
-                  | "Other",
+                gender: e.target.value as "" | "Male" | "Female" | "Other",
               }))
             }
             className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500"
@@ -369,7 +445,6 @@ export default function SuperAdminDashboard() {
           </select>
         </div>
 
-        {/* Password */}
         <InputField
           label="Temporary Password *"
           type="password"
@@ -383,20 +458,17 @@ export default function SuperAdminDashboard() {
           placeholder="e.g. Admin@123"
         />
 
-        {/* Temporary Password Instructions */}
         <div className="mt-2 mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-xs font-semibold text-amber-800 mb-1">
             Important: Temporary Password
           </p>
-
           <p className="text-xs text-amber-700 leading-relaxed">
-            This is a temporary password assigned to the new Admin.
-            The Admin must log in using this password and change it
-            immediately from the <strong>Settings</strong> section.
+            This is a temporary password assigned to the new Admin. The Admin
+            must log in using this password and change it immediately from the{" "}
+            <strong>Settings</strong> section.
           </p>
         </div>
 
-        {/* Submit */}
         <div className="flex justify-end mt-6">
           <button
             onClick={handleAddAdmin}
@@ -408,17 +480,12 @@ export default function SuperAdminDashboard() {
         </div>
       </Modal>
 
-      {/* ─────────────────────────────────────────────────────────────
-          ADD VOLUNTEER MODAL
-      ───────────────────────────────────────────────────────────── */}
-
+      {/* ADD VOLUNTEER MODAL */}
       <Modal
         open={userModal}
         onClose={() => setUserModal(false)}
         title="Add Volunteer"
       >
-        {/* Name */}
-
         <InputField
           label="Name *"
           value={userForm.name}
@@ -430,8 +497,6 @@ export default function SuperAdminDashboard() {
           }
           placeholder="e.g. Priya Sharma"
         />
-
-        {/* Email */}
 
         <InputField
           label="Email *"
@@ -446,8 +511,6 @@ export default function SuperAdminDashboard() {
           placeholder="e.g. priya@gmail.com"
         />
 
-        {/* City */}
-
         <InputField
           label="City *"
           value={userForm.city}
@@ -460,8 +523,6 @@ export default function SuperAdminDashboard() {
           placeholder="e.g. Pune"
         />
 
-        {/* Gender */}
-
         <div className="mb-4">
           <label className="block text-sm font-semibold text-slate-700 mb-2">
             Gender *
@@ -472,34 +533,18 @@ export default function SuperAdminDashboard() {
             onChange={(e) =>
               setUserForm((p) => ({
                 ...p,
-                gender: e.target.value as
-                  | ""
-                  | "Male"
-                  | "Female"
-                  | "Other",
+                gender: e.target.value as "" | "Male" | "Female" | "Other",
               }))
             }
             className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500"
           >
-            <option value="">
-              Select gender
-            </option>
-
-            <option value="Male">
-              Male
-            </option>
-
-            <option value="Female">
-              Female
-            </option>
-
-            <option value="Other">
-              Other
-            </option>
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 
-        {/* Password */}
         <InputField
           label="Temporary Password *"
           type="password"
@@ -513,29 +558,21 @@ export default function SuperAdminDashboard() {
           placeholder="e.g. Volunteer@123"
         />
 
-        {/* Temporary Password Instructions */}
         <div className="mt-2 mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-xs font-semibold text-amber-800 mb-1">
             Important: Temporary Password
           </p>
-
           <p className="text-xs text-amber-700 leading-relaxed">
-            This is a temporary password assigned to the new volunteer.
-            The volunteer must log in using this password and change it
-            immediately from the <strong>Settings</strong> section.
+            This is a temporary password assigned to the new volunteer. The
+            volunteer must log in using this password and change it immediately
+            from the <strong>Settings</strong> section.
           </p>
         </div>
 
-        {/* Information */}
-
         <p className="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-xl p-3 mt-2">
-          New volunteer will be created as{" "}
-          <strong>Pending</strong> and must be
-          approved before participating in
-          drives.
+          New volunteer will be created as <strong>Pending</strong> and must be
+          approved before participating in drives.
         </p>
-
-        {/* Submit */}
 
         <div className="flex justify-end mt-6">
           <button
@@ -543,9 +580,7 @@ export default function SuperAdminDashboard() {
             disabled={submitting}
             className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition disabled:opacity-60"
           >
-            {submitting
-              ? "Adding..."
-              : "Add Volunteer"}
+            {submitting ? "Adding..." : "Add Volunteer"}
           </button>
         </div>
       </Modal>

@@ -199,6 +199,83 @@ const toDateTimeLocal = (value: string | Date): string => {
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN DASHBOARD
 // ─────────────────────────────────────────────────────────────────────────────
+function DashboardSkeleton() {
+  return (
+    <div className="flex min-h-screen bg-slate-50 animate-pulse">
+      {/* Sidebar skeleton */}
+      <aside className="hidden xl:flex w-64 flex-col border-r border-slate-200 bg-white p-6">
+        <div className="mb-10 h-10 w-36 rounded-lg bg-slate-200" />
+
+        <div className="space-y-5">
+          {Array.from({ length: 7 }).map((_, index) => (
+            <div key={index} className="flex items-center gap-3">
+              <div className="h-5 w-5 rounded bg-slate-200" />
+              <div className="h-4 w-28 rounded bg-slate-200" />
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      {/* Main content skeleton */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Header */}
+        <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-6 lg:px-10">
+          <div className="h-6 w-40 rounded bg-slate-200" />
+          <div className="flex items-center gap-4">
+            <div className="h-9 w-9 rounded-full bg-slate-200" />
+            <div className="h-9 w-9 rounded-full bg-slate-200" />
+            <div className="h-9 w-9 rounded-full bg-slate-200" />
+          </div>
+        </header>
+
+        {/* Dashboard content */}
+        <main className="flex-1 space-y-8 overflow-hidden p-6 lg:p-10">
+          {/* Welcome banner */}
+          <div className="h-40 rounded-2xl bg-slate-200" />
+
+          {/* Metric cards */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-32 rounded-2xl bg-white p-5 shadow-sm"
+              >
+                <div className="mb-5 h-4 w-28 rounded bg-slate-200" />
+                <div className="h-8 w-20 rounded bg-slate-200" />
+              </div>
+            ))}
+          </div>
+
+          {/* Main dashboard panels */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <div className="h-80 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="mb-8 h-5 w-40 rounded bg-slate-200" />
+              <div className="h-52 rounded-xl bg-slate-100" />
+            </div>
+
+            <div className="h-80 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="mb-8 h-5 w-40 rounded bg-slate-200" />
+              <div className="space-y-5">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="flex items-center gap-4">
+                    <div className="h-10 w-10 rounded-full bg-slate-200" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 w-1/3 rounded bg-slate-200" />
+                      <div className="h-3 w-2/3 rounded bg-slate-100" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom panel */}
+          <div className="h-52 rounded-2xl bg-white shadow-sm" />
+        </main>
+      </div>
+    </div>
+  );
+}
 
 export default function AdvancedDashboard() {
   // ─────────────────────────────────────────────────────────────────────────
@@ -333,15 +410,15 @@ export default function AdvancedDashboard() {
   // ─────────────────────────────────────────────────────────────────────────
 
   const [driveForm, setDriveForm] = useState({
-  title: "",
-  location: "",
-  date: "",
-  totalHours: "",
-  initiative: "",
-  description: "",
-  driveResourcesUrl: "",
-  certificateTemplateId: "",
-});
+    title: "",
+    location: "",
+    date: "",
+    totalHours: "",
+    initiative: "",
+    description: "",
+    driveResourcesUrl: "",
+    certificateTemplateId: "",
+  });
 
   const [attendanceForm, setAttendanceForm] = useState({
     name: "",
@@ -531,28 +608,30 @@ export default function AdvancedDashboard() {
       }
     };
 
-    void fetchAdminUser();
+    const init = async () => {
+      try {
+        await Promise.all([
+          fetchAdminUser(),
+          fetchDashboardStats(),
+          fetchDrives(),
+          fetchAttendance(),
+          fetchVolunteers(),
+          fetchMessages(),
+        ]);
+      } finally {
+        if (active) {
+          setAppLoading(false);
+        }
+      }
+    };
+
+    void init();
 
     return () => {
       active = false;
     };
-  }, []);
-
-  useEffect(() => {
-    const init = async () => {
-      await fetchDashboardStats();
-      setAppLoading(false);
-    };
-
-    init();
-  }, [fetchDashboardStats]);
-
-  useEffect(() => {
-    fetchDrives();
-    fetchAttendance();
-    fetchVolunteers();
-    fetchMessages();
   }, [
+    fetchDashboardStats,
     fetchDrives,
     fetchAttendance,
     fetchVolunteers,
@@ -728,17 +807,17 @@ export default function AdvancedDashboard() {
 
     try {
       const payload = {
-  title: driveForm.title.trim(),
-  location: driveForm.location.trim(),
-  date: driveDate.toISOString(),
-  totalHours,
-  initiative: driveForm.initiative,
-  description: driveForm.description.trim() || undefined,
-  driveResourcesUrl: driveForm.driveResourcesUrl.trim() || undefined,
-  certificateTemplateId: driveForm.certificateTemplateId
-    ? Number(driveForm.certificateTemplateId)
-    : undefined,
-};
+        title: driveForm.title.trim(),
+        location: driveForm.location.trim(),
+        date: driveDate.toISOString(),
+        totalHours,
+        initiative: driveForm.initiative,
+        description: driveForm.description.trim() || undefined,
+        driveResourcesUrl: driveForm.driveResourcesUrl.trim() || undefined,
+        certificateTemplateId: driveForm.certificateTemplateId
+          ? Number(driveForm.certificateTemplateId)
+          : undefined,
+      };
 
       if (editingDriveId !== null) {
         await API.patch(`/drive/${editingDriveId}`, payload);
@@ -751,15 +830,15 @@ export default function AdvancedDashboard() {
       setShowDriveModal(false);
       setEditingDriveId(null);
       setDriveForm({
-  title: "",
-  location: "",
-  date: "",
-  totalHours: "",
-  initiative: "",
-  description: "",
-  driveResourcesUrl: "",
-  certificateTemplateId: "",
-});
+        title: "",
+        location: "",
+        date: "",
+        totalHours: "",
+        initiative: "",
+        description: "",
+        driveResourcesUrl: "",
+        certificateTemplateId: "",
+      });
 
       await Promise.all([fetchDrives(), fetchDashboardStats()]);
     } catch (err: unknown) {
@@ -1226,435 +1305,439 @@ export default function AdvancedDashboard() {
     >
       <GlobalThemeStyle />
 
-      <div
-        className="flex min-h-screen font-sans overflow-hidden"
-        style={{
-          background:
-            "var(--bg-base)",
-          color:
-            "var(--text-primary)",
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          duration: 2500,
         }}
-      >
-        <Toaster
-          position="bottom-center"
-          toastOptions={{
-            duration: 2500,
+      />
+
+      {appLoading ? (
+        <DashboardSkeleton />
+      ) : (
+        <div
+          className="flex min-h-screen font-sans overflow-hidden"
+          style={{
+            background:
+              "var(--bg-base)",
+            color:
+              "var(--text-primary)",
           }}
-        />
+        >
+          {/* MOBILE SIDEBAR */}
 
-        {/* MOBILE SIDEBAR */}
-
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <>
-              <motion.div
-                initial={{
-                  opacity: 0,
-                }}
-                animate={{
-                  opacity: 1,
-                }}
-                exit={{
-                  opacity: 0,
-                }}
-                onClick={() =>
-                  setIsMobileMenuOpen(
-                    false
-                  )
-                }
-                className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-40 xl:hidden"
-              />
-
-              <motion.div
-                initial={{
-                  x: -300,
-                }}
-                animate={{
-                  x: 0,
-                }}
-                exit={{
-                  x: -300,
-                }}
-                transition={{
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 30,
-                }}
-                className="fixed top-0 left-0 h-full z-50 xl:hidden shadow-2xl"
-              >
-                <div className="flex justify-end p-4">
-                  <button
-                    onClick={() =>
-                      setIsMobileMenuOpen(
-                        false
-                      )
-                    }
-                    className="p-2 themed-subtle rounded-full"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-
-                <Sidebar
-                  mobile
-                  activeNav={
-                    activeNav
+          <AnimatePresence>
+            {isMobileMenuOpen && (
+              <>
+                <motion.div
+                  initial={{
+                    opacity: 0,
+                  }}
+                  animate={{
+                    opacity: 1,
+                  }}
+                  exit={{
+                    opacity: 0,
+                  }}
+                  onClick={() =>
+                    setIsMobileMenuOpen(
+                      false
+                    )
                   }
-                  goTo={goTo}
-                  pendingBadge={
-                    pendingBadge
-                  }
+                  className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-40 xl:hidden"
                 />
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
 
-        {/* DESKTOP SIDEBAR */}
+                <motion.div
+                  initial={{
+                    x: -300,
+                  }}
+                  animate={{
+                    x: 0,
+                  }}
+                  exit={{
+                    x: -300,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 30,
+                  }}
+                  className="fixed top-0 left-0 h-full z-50 xl:hidden shadow-2xl"
+                >
+                  <div className="flex justify-end p-4">
+                    <button
+                      onClick={() =>
+                        setIsMobileMenuOpen(
+                          false
+                        )
+                      }
+                      className="p-2 themed-subtle rounded-full"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
 
-        <Sidebar
-          activeNav={activeNav}
-          goTo={goTo}
-          pendingBadge={
-            pendingBadge
-          }
-        />
+                  <Sidebar
+                    mobile
+                    activeNav={
+                      activeNav
+                    }
+                    goTo={goTo}
+                    pendingBadge={
+                      pendingBadge
+                    }
+                  />
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
 
-        {/* MAIN */}
+          {/* DESKTOP SIDEBAR */}
 
-        <main className="flex-1 flex flex-col h-screen overflow-hidden">
-          <Header
+          <Sidebar
             activeNav={activeNav}
-            sectionTitle={
-              sectionTitle
-            }
             goTo={goTo}
-            handleLogout={
-              handleLogout
-            }
-            onOpenMobileMenu={() =>
-              setIsMobileMenuOpen(
-                true
-              )
+            pendingBadge={
+              pendingBadge
             }
           />
 
-          <div className="flex-1 overflow-y-auto p-6 lg:p-10">
+          {/* MAIN */}
 
-            {/* OVERVIEW */}
+          <main className="flex-1 flex flex-col h-screen overflow-hidden">
+            <Header
+              activeNav={activeNav}
+              sectionTitle={
+                sectionTitle
+              }
+              goTo={goTo}
+              handleLogout={
+                handleLogout
+              }
+              onOpenMobileMenu={() =>
+                setIsMobileMenuOpen(
+                  true
+                )
+              }
+            />
 
-            {activeNav ===
-              "overview" && (
-                <Overview
-                  adminUser={
-                    adminUser
-                  }
-                  appLoading={
-                    appLoading
-                  }
-                  metrics={
-                    METRICS
-                  }
-                  accent={
-                    accent
-                  }
-                  leaderboard={
-                    leaderboard
-                  }
-                  getRankColor={
-                    getRankColor
-                  }
-                />
-              )}
+            <div className="flex-1 overflow-y-auto p-6 lg:p-10">
 
-            {/* DRIVES */}
+              {/* OVERVIEW */}
 
-            {activeNav ===
-              "drives" && (
-                <Drives
-                  drives={drives}
-                  loadingDrives={loadingDrives}
-                  setShowDriveModal={setShowDriveModal}
-                  setSelectedDrive={setSelectedDrive}
-                  handleCompleteDrive={openCompleteDriveModal}
-                  handleGenerateCertificates={handleGenerateCertificates}
-                />
-              )}
+              {activeNav ===
+                "overview" && (
+                  <Overview
+                    adminUser={
+                      adminUser
+                    }
+                    appLoading={
+                      appLoading
+                    }
+                    metrics={
+                      METRICS
+                    }
+                    accent={
+                      accent
+                    }
+                    leaderboard={
+                      leaderboard
+                    }
+                    getRankColor={
+                      getRankColor
+                    }
+                  />
+                )}
 
-            {/* ATTENDANCE */}
+              {/* DRIVES */}
 
-            {activeNav ===
-              "attendance" && (
-                <Attendance
-                  attendance={attendance}
-                  loadingAttendance={loadingAttendance}
-                  handleApproveAttendance={handleApproveAttendance}
-                  onAttendanceUpdated={fetchAttendance}
-                />
-              )}
+              {activeNav ===
+                "drives" && (
+                  <Drives
+                    drives={drives}
+                    loadingDrives={loadingDrives}
+                    setShowDriveModal={setShowDriveModal}
+                    setSelectedDrive={setSelectedDrive}
+                    handleCompleteDrive={openCompleteDriveModal}
+                    handleGenerateCertificates={handleGenerateCertificates}
+                  />
+                )}
 
-            {/* VOLUNTEERS */}
+              {/* ATTENDANCE */}
 
-            {activeNav ===
-              "volunteers" && (
-                <Volunteers
-                  volunteers={
-                    volunteers
-                  }
-                  loadingVolunteers={
-                    loadingVolunteers
-                  }
-                  isSuperAdmin={isSuperAdmin}
-                  volunteerSearch={
-                    volunteerSearch
-                  }
-                  setVolunteerSearch={
-                    setVolunteerSearch
-                  }
-                  volunteerFilter={
-                    volunteerFilter
-                  }
-                  setVolunteerFilter={
-                    setVolunteerFilter
-                  }
-                  filteredVolunteers={
-                    filteredVolunteers
-                  }
-                  newVolunteers={
-                    newVolunteers
-                  }
-                  pendingVolunteers={
-                    pendingVolunteers
-                  }
-                  setShowVolunteerModal={
-                    setShowVolunteerModal
-                  }
-                  setSelectedVolunteer={
-                    setSelectedVolunteer
-                  }
-                  handleApproveVolunteer={
-                    handleApproveVolunteer
-                  }
-                  handleRemoveVolunteer={
-                    handleRemoveVolunteer
-                  }
-                  getStatusClass={
-                    getStatusClass
-                  }
-                />
-              )}
+              {activeNav ===
+                "attendance" && (
+                  <Attendance
+                    attendance={attendance}
+                    loadingAttendance={loadingAttendance}
+                    handleApproveAttendance={handleApproveAttendance}
+                    onAttendanceUpdated={fetchAttendance}
+                  />
+                )}
 
-            {/* MESSAGES */}
+              {/* VOLUNTEERS */}
 
-            {activeNav ===
-              "messages" && (
-                <Messages
-                  messages={
-                    messages
-                  }
-                  loadingMessages={
-                    loadingMessages
-                  }
-                  setShowMessageModal={
-                    setShowMessageModal
-                  }
-                  setSelectedMessage={
-                    setSelectedMessage
-                  }
-                  getStatusClass={
-                    getStatusClass
-                  }
-                />
-              )}
+              {activeNav ===
+                "volunteers" && (
+                  <Volunteers
+                    volunteers={
+                      volunteers
+                    }
+                    loadingVolunteers={
+                      loadingVolunteers
+                    }
+                    isSuperAdmin={isSuperAdmin}
+                    volunteerSearch={
+                      volunteerSearch
+                    }
+                    setVolunteerSearch={
+                      setVolunteerSearch
+                    }
+                    volunteerFilter={
+                      volunteerFilter
+                    }
+                    setVolunteerFilter={
+                      setVolunteerFilter
+                    }
+                    filteredVolunteers={
+                      filteredVolunteers
+                    }
+                    newVolunteers={
+                      newVolunteers
+                    }
+                    pendingVolunteers={
+                      pendingVolunteers
+                    }
+                    setShowVolunteerModal={
+                      setShowVolunteerModal
+                    }
+                    setSelectedVolunteer={
+                      setSelectedVolunteer
+                    }
+                    handleApproveVolunteer={
+                      handleApproveVolunteer
+                    }
+                    handleRemoveVolunteer={
+                      handleRemoveVolunteer
+                    }
+                    getStatusClass={
+                      getStatusClass
+                    }
+                  />
+                )}
 
-            {/* CERTIFICATES */}
+              {/* MESSAGES */}
 
-            {activeNav ===
-              "certificates" && (
-                <Certificates />
-              )}
+              {activeNav ===
+                "messages" && (
+                  <Messages
+                    messages={
+                      messages
+                    }
+                    loadingMessages={
+                      loadingMessages
+                    }
+                    setShowMessageModal={
+                      setShowMessageModal
+                    }
+                    setSelectedMessage={
+                      setSelectedMessage
+                    }
+                    getStatusClass={
+                      getStatusClass
+                    }
+                  />
+                )}
 
-            {/* SETTINGS */}
+              {/* CERTIFICATES */}
 
-            {activeNav ===
-              "settings" && (
-                <SettingsSection
-                  volunteers={
-                    volunteers
-                  }
-                  drives={drives}
-                  attendance={
-                    attendance
-                  }
-                  messages={
-                    messages
-                  }
-                  onLogout={
-                    handleLogout
-                  }
-                  onNavigate={
-                    goTo
-                  }
-                />
-              )}
-          </div>
-        </main>
+              {activeNav ===
+                "certificates" && (
+                  <Certificates />
+                )}
 
-        {/* CREATE DRIVE */}
+              {/* SETTINGS */}
 
-        <CreateDriveModal
-          open={
-            showDriveModal
-          }
-          onClose={() => {
-            setShowDriveModal(false);
-            setEditingDriveId(null);
-          }}
-          isEditing={editingDriveId !== null}
-          driveForm={
-            driveForm
-          }
-          setDriveForm={
-            setDriveForm
-          }
-          submitting={
-            submitting
-          }
-          handleCreateDrive={
-            handleCreateDrive
-          }
-        />
+              {activeNav ===
+                "settings" && (
+                  <SettingsSection
+                    volunteers={
+                      volunteers
+                    }
+                    drives={drives}
+                    attendance={
+                      attendance
+                    }
+                    messages={
+                      messages
+                    }
+                    onLogout={
+                      handleLogout
+                    }
+                    onNavigate={
+                      goTo
+                    }
+                  />
+                )}
+            </div>
+          </main>
 
-        <CompleteDriveModal
-          open={showCompleteDriveModal}
-          onClose={() => {
-            setShowCompleteDriveModal(false);
-            setCompleteDriveId(null);
-            setTotalWasteKg("");
-          }}
-          totalWasteKg={totalWasteKg}
-          setTotalWasteKg={setTotalWasteKg}
-          initiative={
-            drives.find((drive) => drive.id === completeDriveId)
-              ?.initiative
-          }
-          submitting={submitting}
-          handleCompleteDrive={handleCompleteDrive}
-        />
+          {/* CREATE DRIVE */}
 
-        {/* ADD VOLUNTEER */}
+          <CreateDriveModal
+            open={
+              showDriveModal
+            }
+            onClose={() => {
+              setShowDriveModal(false);
+              setEditingDriveId(null);
+            }}
+            isEditing={editingDriveId !== null}
+            driveForm={
+              driveForm
+            }
+            setDriveForm={
+              setDriveForm
+            }
+            submitting={
+              submitting
+            }
+            handleCreateDrive={
+              handleCreateDrive
+            }
+          />
 
-        <AddVolunteerModal
-          open={
-            showVolunteerModal
-          }
-          onClose={() =>
-            setShowVolunteerModal(
-              false
-            )
-          }
-          volunteerForm={
-            volunteerForm
-          }
-          setVolunteerForm={
-            setVolunteerForm
-          }
-          submitting={
-            submitting
-          }
-          handleAddVolunteer={
-            handleAddVolunteer
-          }
-        />
+          <CompleteDriveModal
+            open={showCompleteDriveModal}
+            onClose={() => {
+              setShowCompleteDriveModal(false);
+              setCompleteDriveId(null);
+              setTotalWasteKg("");
+            }}
+            totalWasteKg={totalWasteKg}
+            setTotalWasteKg={setTotalWasteKg}
+            initiative={
+              drives.find((drive) => drive.id === completeDriveId)
+                ?.initiative
+            }
+            submitting={submitting}
+            handleCompleteDrive={handleCompleteDrive}
+          />
 
-        {/* COMPOSE MESSAGE */}
+          {/* ADD VOLUNTEER */}
 
-        <ComposeMessageModal
-          open={
-            showMessageModal
-          }
-          onClose={() =>
-            setShowMessageModal(
-              false
-            )
-          }
-          volunteers={
-            volunteers
-          }
-          messageForm={
-            messageForm
-          }
-          setMessageForm={
-            setMessageForm
-          }
-          submitting={
-            submitting
-          }
-          handleSendMessage={
-            handleSendMessage
-          }
-        />
+          <AddVolunteerModal
+            open={
+              showVolunteerModal
+            }
+            onClose={() =>
+              setShowVolunteerModal(
+                false
+              )
+            }
+            volunteerForm={
+              volunteerForm
+            }
+            setVolunteerForm={
+              setVolunteerForm
+            }
+            submitting={
+              submitting
+            }
+            handleAddVolunteer={
+              handleAddVolunteer
+            }
+          />
 
-        {/* MESSAGE DETAILS */}
+          {/* COMPOSE MESSAGE */}
 
-        <MessageDetailsModal
-          message={
-            selectedMessage
-          }
-          onClose={() =>
-            setSelectedMessage(
-              null
-            )
-          }
-          getStatusClass={
-            getStatusClass
-          }
-        />
+          <ComposeMessageModal
+            open={
+              showMessageModal
+            }
+            onClose={() =>
+              setShowMessageModal(
+                false
+              )
+            }
+            volunteers={
+              volunteers
+            }
+            messageForm={
+              messageForm
+            }
+            setMessageForm={
+              setMessageForm
+            }
+            submitting={
+              submitting
+            }
+            handleSendMessage={
+              handleSendMessage
+            }
+          />
 
-        {/* VOLUNTEER DRAWER */}
+          {/* MESSAGE DETAILS */}
 
-        <VolunteerDrawer
-          volunteer={
-            selectedVolunteer
-          }
-          onClose={() =>
-            setSelectedVolunteer(
-              null
-            )
-          }
-          onApprove={
-            handleApproveVolunteer
-          }
-          getStatusClass={
-            getStatusClass
-          }
-        />
+          <MessageDetailsModal
+            message={
+              selectedMessage
+            }
+            onClose={() =>
+              setSelectedMessage(
+                null
+              )
+            }
+            getStatusClass={
+              getStatusClass
+            }
+          />
 
-        {/* DRIVE DETAILS */}
+          {/* VOLUNTEER DRAWER */}
 
-        <DriveDetailsModal
-          drive={selectedDrive}
-          onClose={() => setSelectedDrive(null)}
-          onEdit={(drive) => {
-            setEditingDriveId(drive.id);
-            setDriveForm({
-  title: drive.title || "",
-  location: drive.location || drive.driveLocation?.location || "",
-  date: toDateTimeLocal(drive.date),
-  totalHours: String(drive.totalHours),
-  initiative: drive.initiative || "",
-  description: drive.description || "",
-  driveResourcesUrl: drive.driveResourcesUrl || "",
-  certificateTemplateId: drive.certificateTemplateId
-    ? String(drive.certificateTemplateId)
-    : "",
-});
+          <VolunteerDrawer
+            volunteer={
+              selectedVolunteer
+            }
+            onClose={() =>
+              setSelectedVolunteer(
+                null
+              )
+            }
+            onApprove={
+              handleApproveVolunteer
+            }
+            getStatusClass={
+              getStatusClass
+            }
+          />
 
-            setSelectedDrive(null);
-            setShowDriveModal(true);
-          }}
-        />
-      </div>
+          {/* DRIVE DETAILS */}
+
+          <DriveDetailsModal
+            drive={selectedDrive}
+            onClose={() => setSelectedDrive(null)}
+            onEdit={(drive) => {
+              setEditingDriveId(drive.id);
+              setDriveForm({
+                title: drive.title || "",
+                location: drive.location || drive.driveLocation?.location || "",
+                date: toDateTimeLocal(drive.date),
+                totalHours: String(drive.totalHours),
+                initiative: drive.initiative || "",
+                description: drive.description || "",
+                driveResourcesUrl: drive.driveResourcesUrl || "",
+                certificateTemplateId: drive.certificateTemplateId
+                  ? String(drive.certificateTemplateId)
+                  : "",
+              });
+
+              setSelectedDrive(null);
+              setShowDriveModal(true);
+            }}
+          />
+        </div>
+      )}
     </ThemeContext.Provider>
   );
 }
